@@ -34,9 +34,14 @@ const NEB_B=nebula(768,['232,163,61','196,112,58','140,84,112','242,200,140'],30
 const SURF=(()=>{seed=99;const sz=512,c=mk(sz),g=c.getContext('2d'),h=sz/2;
  let gr=g.createRadialGradient(h*.86,h*.82,0,h,h,h);gr.addColorStop(0,'#FFE3AA');gr.addColorStop(.45,'#F6BE62');gr.addColorStop(.8,'#E8A33D');gr.addColorStop(1,'#B8661C');g.fillStyle=gr;g.fillRect(0,0,sz,sz);
  for(let i=0;i<2600;i++){const x=rnd()*sz,y=rnd()*sz,r=sz*(.006+rnd()*.017),l=rnd()<.5,q=g.createRadialGradient(x,y,0,x,y,r);
-  q.addColorStop(0,l?'rgba(255,250,232,.11)':'rgba(170,70,18,.075)');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2)}
+  q.addColorStop(0,l?'rgba(255,250,232,.2)':'rgba(170,70,18,.14)');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2)}
  for(let i=0;i<16;i++){const x=rnd()*sz,y=rnd()*sz,r=sz*(.035+rnd()*.06),q=g.createRadialGradient(x,y,0,x,y,r);
   q.addColorStop(0,'rgba(255,252,240,.16)');q.addColorStop(1,'rgba(255,252,240,0)');g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2)}
+ /* manchas escuras e regiões ativas, como na foto do Sol */
+ for(let i=0;i<7;i++){const x=rnd()*sz,y=rnd()*sz,r=sz*(.025+rnd()*.04),q=g.createRadialGradient(x,y,0,x,y,r);
+  q.addColorStop(0,'rgba(90,30,8,.42)');q.addColorStop(.6,'rgba(120,45,12,.2)');q.addColorStop(1,'rgba(120,45,12,0)');g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2)}
+ for(let i=0;i<9;i++){const x=rnd()*sz,y=rnd()*sz,r=sz*(.02+rnd()*.03),q=g.createRadialGradient(x,y,0,x,y,r);
+  q.addColorStop(0,'rgba(255,246,214,.35)');q.addColorStop(1,'rgba(255,246,214,0)');g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2)}
  return c})();
 /* raio da coroa e pico de difração */
 const strip=(w,h,stops,sym)=>{const c=mk(w,h),g=c.getContext('2d'),gr=g.createLinearGradient(0,0,w,0);for(const [o,col] of stops)gr.addColorStop(o,col);g.fillStyle=gr;g.fillRect(0,0,w,h);
@@ -50,8 +55,12 @@ function shade(pr,L){const s=Math.max(8,Math.ceil(pr*2*DPR));if(PC.width!==s){PC
  const img=pcx.createImageData(s,s),d=img.data,h=s/2;
  for(let j=0;j<s;j++){const ny=(j+.5-h)/h;for(let i=0;i<s;i++){const nx=(i+.5-h)/h,q=nx*nx+ny*ny,o=(j*s+i)*4;if(q>=1)continue;
   const nz=Math.sqrt(1-q),li=nx*L[0]+ny*L[1]+nz*L[2],soft=sm(-.08,.22,li),dif=soft*(.3+.7*Math.max(0,li));
-  const band=.5+.5*Math.sin(ny*8.5+Math.sin(nx*2.6+ny*1.3)*.7),rim=Math.pow(1-nz,2.4)*soft;
-  d[o]=Math.min(255,20+mix(232,244,band*.55)*dif+230*rim);d[o+1]=Math.min(255,26+mix(163,222,band*.55)*dif+170*rim);d[o+2]=Math.min(255,40+mix(61,190,band*.55)*dif+90*rim);
+  /* faixas deformadas por turbulência (como as de Júpiter): duas frequências, mais contraste entre elas */
+  const wp=Math.sin(nx*3.1+ny*1.7)*.8+Math.sin(nx*7.3-ny*4.1)*.25,band=.5+.5*Math.sin(ny*11+wp*1.6),band2=.5+.5*Math.sin(ny*23+wp*2.4+1.3),bf=band*.65+band2*.35,
+   rim=Math.pow(1-nz,2.4)*soft;
+  /* planeta rosa: faixas magenta escuras e rosa claras, borda de atmosfera lilás */
+  const cR=mix(120,250,bf),cG=mix(20,120,bf),cB=mix(90,215,bf);
+  d[o]=Math.min(255,16+cR*dif+235*rim);d[o+1]=Math.min(255,8+cG*dif+110*rim);d[o+2]=Math.min(255,30+cB*dif+230*rim);
   d[o+3]=255*Math.min(1,(1-Math.sqrt(q))*h)}}
  pcx.putImageData(img,0,0);return PC}
 function radial(x,y,r,st){const g=ctx.createRadialGradient(x,y,0,x,y,r);for(const [o,c] of st)g.addColorStop(o,c);ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)}
@@ -77,7 +86,7 @@ function frame(ms){
  const TILT=.26,DRT=-.18,cr=Math.cos(DRT),sr=Math.sin(DRT);
  /* órbita do planeta que nasce da poeira que sobrou */
  const OR=mobile?2.25:2.65,PA=2.55+t*.55/Math.pow(OR,1.5),pox=Math.cos(PA)*OR,poy=Math.sin(PA)*OR*TILT;
- const PX=X+(pox*cr-poy*sr)*R,PY=Y+(pox*sr+poy*cr)*R,PR=R*(mobile?.17:.15),pBehind=Math.sin(PA)<0;
+ const PX=X+(pox*cr-poy*sr)*R,PY=Y+(pox*sr+poy*cr)*R,PR=R*(mobile?.22:.24),pBehind=Math.sin(PA)<0;
  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.clearRect(0,0,W,H);
 
  /* campo de estrelas com paralaxe */
@@ -131,8 +140,8 @@ function frame(ms){
      atrás da estrela vemos o lado iluminado (cheio); na frente, o lado da noite (novo); nos lados, meio a meio */
   const k=Math.sqrt(1-TILT*TILT),cs=Math.cos(PA),sn=Math.sin(PA),lx=-cs,ly=-sn*TILT,lz=-sn*k;
   const L=[lx*cr-ly*sr,lx*sr+ly*cr,lz],phase=(1+lz)/2,rot=-.55,rw=Math.max(1,PR*.09);
-  const ring=(a0,a1)=>{ctx.globalCompositeOperation='source-over';ctx.globalAlpha=body*mix(.35,.9,phase);ctx.strokeStyle='#E8A33D';ctx.lineWidth=rw;ctx.beginPath();ctx.ellipse(PX,PY,PR*1.9,PR*.5,rot,a0,a1);ctx.stroke()};
-  ctx.globalCompositeOperation='lighter';radial(PX,PY,PR*2.6,[[0,`rgba(240,176,90,${.28*body*phase})`],[.4,`rgba(232,163,61,${.1*body*phase})`],[1,'rgba(232,163,61,0)']]);
+  const ring=(a0,a1)=>{ctx.globalCompositeOperation='source-over';ctx.globalAlpha=body*mix(.35,.9,phase);ctx.strokeStyle='#E879C4';ctx.lineWidth=rw;ctx.beginPath();ctx.ellipse(PX,PY,PR*1.9,PR*.5,rot,a0,a1);ctx.stroke()};
+  ctx.globalCompositeOperation='lighter';radial(PX,PY,PR*2.6,[[0,`rgba(240,120,200,${.3*body*phase})`],[.4,`rgba(200,70,160,${.1*body*phase})`],[1,'rgba(200,70,160,0)']]);
   ring(Math.PI,TAU);
   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=body;ctx.drawImage(shade(PR,L),PX-PR,PY-PR,PR*2,PR*2);
   ring(0,Math.PI);
@@ -153,7 +162,7 @@ function frame(ms){
   const ld=ctx.createRadialGradient(0,0,Rs*.3,0,0,Rs);ld.addColorStop(0,'rgba(120,40,10,0)');ld.addColorStop(.8,'rgba(170,70,20,.1)');ld.addColorStop(1,'rgba(140,45,10,.32)');ctx.fillStyle=ld;ctx.fillRect(-Rs,-Rs,Rs*2,Rs*2);
   ctx.restore();
   ctx.globalCompositeOperation='lighter';
-  radial(X,Y,Rs*1.02,[[0,`rgba(255,226,165,${.4*star})`],[.55,`rgba(242,186,100,${.14*star})`],[1,'rgba(255,220,160,0)']]);
+  radial(X,Y,Rs*1.02,[[0,`rgba(255,226,165,${.22*star})`],[.55,`rgba(242,186,100,${.1*star})`],[1,'rgba(255,220,160,0)']]);
   radial(X,Y,Rs*1.4,[[0,'rgba(255,225,170,0)'],[.66,'rgba(255,225,170,0)'],[.72,`rgba(245,188,100,${.45*star})`],[1,'rgba(232,163,61,0)']]);
   const sp=star*(.24+(still?0:.06*Math.sin(t*.9)));ctx.save();ctx.translate(X,Y);
   for(const [a,l,w] of [[0,4.2,1],[Math.PI/2,4.2,1],[Math.PI/4,2.2,.45],[-Math.PI/4,2.2,.45]]){ctx.rotate(a);ctx.globalAlpha=sp*w;ctx.drawImage(SPIKE,-Rs*l,-Rs*.035,Rs*l*2,Rs*.07);ctx.rotate(-a)}

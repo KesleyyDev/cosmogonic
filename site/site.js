@@ -36,10 +36,12 @@ const EN={
  j1n:'You talk to the people who build it.',j1t:'No account manager in between. Whoever answers your message is the one who will design and code the project.',
  j2n:'We understand before we propose.',j2t:'First we ask how the work happens today: who answers, where things get written down, what falls through the cracks. The proposal comes after that.',
  j3n:'We deliver in parts.',j3t:'You see each part working as soon as it is ready and tell us what to adjust, instead of waiting for everything at the end.',
- h2trab:'Work',trabLead:'Our first two projects are being delivered right now. They will show up here, with a link and what changed for each client, as soon as they go live.',
- quadro:'The site screenshot goes here on delivery.',status:'Being delivered',
- o1:'Website with a simple internal system. Client name, link and results go up once the project is published.',
- o2:'Website with a simple internal system. Client name, link and results go up once the project is published.',
+ h2trab:'Work',trabLead:'Live projects, with what was built and for whom.',
+ capaAlt:'Plans page of the Click Fiber website, with five fiber internet plans and the optional live TV add-on',
+ capaRariz:'Home page of the Rariz Cultural website, with the four areas in a side menu and a call to see how it works',
+ statusOn:'Live',
+ o2:'Culture, arts, education and sports since 2008, for city halls, institutions and companies. The site lays out the four areas in a split screen and leads to the catalog of 80 workshops, courses and performances, with a clear path to understand how hiring works. It also links to the internal system and the careers page. Rariz has over 49,000 hours of projects in the Sorocaba municipal school network.',
+ o1:'Fiber internet provider in Sorocaba. We unified the communication of two regional brands that merged, Click BR and Weball Fiber. The site shows plans from 200 Mbps to 1 Gbps, with an optional live TV add-on, a ZIP code coverage check and an order message ready to send on WhatsApp. It also links straight to the client portal for invoices and support tickets. The goal was to cut down repeated questions on WhatsApp.',
  h2nos:'About us',
  n1:'Cosmogonic is a two-partner studio. We both build: we talk to clients, design and code every project from start to finish.',
  n2:'We are based in Sorocaba, Brazil, and work with businesses anywhere, in English or Portuguese.',
@@ -63,7 +65,7 @@ const M={
   serv:{site:'site',sistema:'sistema',automacao:'automação',ia:'IA no atendimento',marketing:'marketing',consultoria:'consultoria','nao-sei':'ainda não sei'},
   title:'Cosmogonic AI · sites, sistemas e automação para empresas',
   desc:'Estúdio de Sorocaba (SP) que faz site, sistema, automação com IA, marketing e consultoria para pequenas e médias empresas. Atendemos em português e inglês.',
-  p1:'Projeto 01',p2:'Projeto 02'},
+  },
  en:{prep:'Preparing your message…',falta1:'One field is missing: ',falta2:'Two fields are missing: ',e:' and ',fNome:'your name',fCtx:'how it works today',
   pronto:'Message ready. Check the text below.',copiado:'Text copied. Paste it into WhatsApp or an email.',
   semCopia:'Couldn’t copy automatically. Select the message text and copy it by hand.',
@@ -73,11 +75,12 @@ const M={
   serv:{site:'website',sistema:'system',automacao:'automation',ia:'AI for customer service',marketing:'marketing',consultoria:'consulting','nao-sei':'not sure yet'},
   title:'Cosmogonic AI · websites, systems and automation for businesses',
   desc:'Sorocaba (Brazil) studio building websites, systems, AI automation, marketing and consulting for small and mid-sized businesses. We work in Portuguese and English.',
-  p1:'Project 01',p2:'Project 02'}
+  }
 };
 
 /* ---------- idioma ---------- */
-let lang='pt';const PT={},PTH={},PTA={},PTP={};
+let lang='pt';const PT={},PTH={},PTA={},PTP={},PTAlt={};
+$$('[data-i-alt]').forEach(e=>PTAlt[e.dataset.iAlt]=e.getAttribute('alt'));
 $$('[data-i]').forEach(e=>PT[e.dataset.i]=e.textContent);
 $$('[data-i-html]').forEach(e=>PTH[e.dataset.iHtml]=e.innerHTML);
 $$('[data-i-aria]').forEach(e=>PTA[e.dataset.iAria]=e.getAttribute('aria-label'));
@@ -88,9 +91,9 @@ function setLang(l,save){
  $$('[data-i-html]').forEach(e=>{const k=e.dataset.iHtml,v=en?EN[k]:PTH[k];if(v!=null)e.innerHTML=v});
  $$('[data-i-aria]').forEach(e=>{const k=e.dataset.iAria,v=en?EN[k]:PTA[k];if(v!=null)e.setAttribute('aria-label',v)});
  $$('[data-i-ph]').forEach(e=>{const k=e.dataset.iPh,v=en?EN[k]:PTP[k];if(v!=null)e.setAttribute('placeholder',v)});
+ $$('[data-i-alt]').forEach(e=>{const k=e.dataset.iAlt,v=en?EN[k]:PTAlt[k];if(v!=null)e.setAttribute('alt',v)});
  document.documentElement.lang=en?'en':'pt-BR';document.title=M[l].title;
  const md=document.querySelector('meta[name="description"]');if(md)md.content=M[l].desc;
- const h3=$$('.obra h3');if(h3[0])h3[0].textContent=M[l].p1;if(h3[1])h3[1].textContent=M[l].p2;
  $$('.idioma button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===l)));
  contatos();chegada();if(montada)montar();$('#aviso').textContent='';$('#aviso2').textContent='';
  if(save)try{localStorage.setItem('cg-lang',l)}catch(e){}
